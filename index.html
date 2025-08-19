@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Life Care - Welcome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            background-color: var(--dark);
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            margin-bottom: 2rem;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gray);
+        }
+        
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: var(--light);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            font-weight: 500;
+        }
+        
+        .btn:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+        }
+        
+        .error {
+            color: var(--danger);
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">The Life Care</div>
+        <p class="subtitle">Your trusted pharmacy partner</p>
+        
+        <div class="input-group">
+            <label for="username">Enter your name to continue</label>
+            <input type="text" id="username" placeholder="Your name">
+            <div class="error" id="error">Please enter a valid name</div>
+        </div>
+        
+        <button class="btn" id="continueBtn">Continue</button>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    
+    <script>
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyoF_5k3uP03auW0xreCZzYUDnDwQRu7g",
+            authDomain: "the-life-care.firebaseapp.com",
+            databaseURL: "https://the-life-care-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "the-life-care",
+            storageBucket: "the-life-care.firebasestorage.app",
+            messagingSenderId: "145374440687",
+            appId: "1:145374440687:web:89307c742b8f65725f3f1a"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        
+        document.getElementById('continueBtn').addEventListener('click', () => {
+            const username = document.getElementById('username').value.trim();
+            const errorElement = document.getElementById('error');
+            
+            if (username === '') {
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            errorElement.style.display = 'none';
+            
+            // Sign in anonymously
+            auth.signInAnonymously()
+                .then(() => {
+                    // Save username in database
+                    const user = auth.currentUser;
+                    if (user) {
+                        database.ref('users/' + user.uid).set({
+                            username: username,
+                            timestamp: firebase.database.ServerValue.TIMESTAMP
+                        });
+                        
+                        // Redirect to store page
+                        window.location.href = 'store.html';
+                    }
+                })
+                .catch((error) => {
+                    console.error("Authentication error:", error);
+                    alert("An error occurred. Please try again.");
+                });
+        });
+        
+        // Allow pressing Enter to submit
+        document.getElementById('username').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('continueBtn').click();
+            }
+        });
+    </script>
+</body>
+</html>

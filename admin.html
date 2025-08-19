@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Life Care - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        header {
+            background-color: var(--dark);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .logout-btn:hover {
+            color: var(--light);
+        }
+        
+        .admin-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: var(--dark);
+            border-right: 1px solid #334155;
+            padding: 1.5rem 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .menu-item {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+        }
+        
+        .menu-item.active {
+            border-left: 3px solid var(--primary);
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+        }
+        
+        .section-title {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .card {
+            background-color: var(--dark);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: var(--light);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #4338ca;
+        }
+        
+        .image-preview {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .products-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .product-item {
+            background-color: var(--dark);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .product-name {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-desc {
+            font-size: 0.875rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+        
+        .product-status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .available {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .unavailable {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        
+        .chats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .chat-item {
+            background-color: var(--dark);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .chat-item:hover {
+            background-color: #334155;
+        }
+        
+        .chat-user {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .chat-preview {
+            font-size: 0.875rem;
+            color: var(--gray);
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .chat-time {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 1024px) {
+            .admin-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #334155;
+            }
+            
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                padding: 0 1rem;
+            }
+            
+            .menu-item {
+                white-space: nowrap;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1.5rem;
+            }
+            
+            .products-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">The Life Care - Admin Panel</div>
+        <button class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </header>
+    
+    <div class="admin-container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-tab="products">
+                    <i class="fas fa-pills"></i> Manage Products
+                </li>
+                <li class="menu-item" data-tab="chats">
+                    <i class="fas fa-comments"></i> Customer Chats
+                </li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <!-- Products Tab -->
+            <div class="tab-content active" id="productsTab">
+                <h2 class="section-title">Add New Product</h2>
+                <div class="card">
+                    <form id="productForm">
+                        <div class="form-group">
+                            <label for="productName">Product Name</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productDesc">Description</label>
+                            <textarea id="productDesc" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productStatus">Availability</label>
+                            <select id="productStatus" required>
+                                <option value="true">In Stock</option>
+                                <option value="false">Out of Stock</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productImage">Product Image</label>
+                            <input type="file" id="productImage" accept="image/*">
+                            <img id="imagePreview" class="image-preview" alt="Image Preview">
+                        </div>
+                        
+                        <button type="submit" class="btn">Add Product</button>
+                    </form>
+                </div>
+                
+                <h2 class="section-title">All Products</h2>
+                <div class="products-list" id="productsList">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Chats Tab -->
+            <div class="tab-content" id="chatsTab">
+                <h2 class="section-title">Customer Chats</h2>
+                <div class="chats-list" id="chatsList">
+                    <!-- Chats will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    
+    <script>
+        // Initialize Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyoF_5k3uP03auW0xreCZzYUDnDwQRu7g",
+            authDomain: "the-life-care.firebaseapp.com",
+            databaseURL: "https://the-life-care-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "the-life-care",
+            storageBucket: "the-life-care.firebasestorage.app",
+            messagingSenderId: "145374440687",
+            appId: "1:145374440687:web:89307c742b8f65725f3f1a"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        const storage = firebase.storage();
+        
+        // Check admin authentication
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+            }
+        });
+        
+        // Tab switching
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                
+                item.classList.add('active');
+                const tabId = item.getAttribute('data-tab') + 'Tab';
+                document.getElementById(tabId).classList.add('active');
+                
+                if (tabId === 'chatsTab') {
+                    loadChats();
+                } else if (tabId === 'productsTab') {
+                    loadProducts();
+                }
+            });
+        });
+        
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            auth.signOut().then(() => {
+                window.location.href = 'index.html';
+            });
+        });
+        
+        // Image preview
+        document.getElementById('productImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = event.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Add product
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('productName').value.trim();
+            const description = document.getElementById('productDesc').value.trim();
+            const available = document.getElementById('productStatus').value === 'true';
+            const imageFile = document.getElementById('productImage').files[0];
+            
+            if (!name || !description) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            const productData = {
+                name: name,
+                description: description,
+                available: available,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            };
+            
+            if (imageFile) {
+                // Upload image first
+                const storageRef = storage.ref('products/' + Date.now() + '_' + imageFile.name);
+                const uploadTask = storageRef.put(imageFile);
+                
+                uploadTask.on('state_changed', 
+                    null, 
+                    (error) => {
+                        console.error('Upload error:', error);
+                        alert('Error uploading image');
+                    }, 
+                    () => {
+                        // Get download URL and save product
+                        uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
+                            productData.imageUrl = downloadURL;
+                            saveProduct(productData);
+                        });
+                    }
+                );
+            } else {
+                saveProduct(productData);
+            }
+        });
+        
+        function saveProduct(productData) {
+            database.ref('products').push(productData)
+                .then(() => {
+                    alert('Product added successfully');
+                    document.getElementById('productForm').reset();
+                    document.getElementById('imagePreview').style.display = 'none';
+                    loadProducts();
+                })
+                .catch((error) => {
+                    console.error('Error adding product:', error);
+                    alert('Error adding product');
+                });
+        }
+        
+        // Load products
+        function loadProducts() {
+            database.ref('products').once('value', (snapshot) => {
+                const productsList = document.getElementById('productsList');
+                productsList.innerHTML = '';
+                
+                snapshot.forEach((childSnapshot) => {
+                    const product = childSnapshot.val();
+                    const productId = childSnapshot.key;
+                    
+                    const productItem = document.createElement('div');
+                    productItem.className = 'product-item';
+                    
+                    productItem.innerHTML = `
+                        <img src="${product.imageUrl || 'https://via.placeholder.com/300x200?text=No+Image'}" alt="${product.name}" class="product-img">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-desc">${product.description}</p>
+                        <span class="product-status ${product.available ? 'available' : 'unavailable'}">
+                            ${product.available ? 'In Stock' : 'Out of Stock'}
+                        </span>
+                        <div class="action-btns">
+                            <button class="btn btn-sm" onclick="deleteProduct('${productId}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    `;
+                    
+                    productsList.appendChild(productItem);
+                });
+            });
+        }
+        
+        // Delete product
+        window.deleteProduct = function(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                database.ref('products/' + productId).remove()
+                    .then(() => {
+                        loadProducts();
+                    })
+                    .catch((error) => {
+                        console.error('Error deleting product:', error);
+                        alert('Error deleting product');
+                    });
+            }
+        };
+        
+        // Load chats
+        function loadChats() {
+            database.ref('users').once('value', (usersSnapshot) => {
+                const users = {};
+                usersSnapshot.forEach((userSnapshot) => {
+                    users[userSnapshot.key] = userSnapshot.val().username;
+                });
+                
+                database.ref('chats').once('value', (chatsSnapshot) => {
+                    const chatsList = document.getElementById('chatsList');
+                    chatsList.innerHTML = '';
+                    
+                    if (!chatsSnapshot.exists()) {
+                        chatsList.innerHTML = '<div class="no-chats">No chats available</div>';
+                        return;
+                    }
+                    
+                    // Get last message from each chat
+                    const chats = [];
+                    chatsSnapshot.forEach((userChatSnapshot) => {
+                        const userId = userChatSnapshot.key;
+                        const messages = userChatSnapshot.val();
+                        const lastMessageKey = Object.keys(messages).pop();
+                        const lastMessage = messages[lastMessageKey];
+                        
+                        chats.push({
+                            userId: userId,
+                            username: users[userId] || 'Anonymous',
+                            lastMessage: lastMessage.text,
+                            timestamp: lastMessage.timestamp
+                        });
+                    });
+                    
+                    // Sort by timestamp (newest first)
+                    chats.sort((a, b) => b.timestamp - a.timestamp);
+                    
+                    // Display chats
+                    chats.forEach(chat => {
+                        const time = new Date(chat.timestamp);
+                        const timeString = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        const dateString = time.toLocaleDateString();
+                        
+                        const chatItem = document.createElement('div');
+                        chatItem.className = 'chat-item';
+                        chatItem.innerHTML = `
+                            <div class="chat-user">${chat.username}</div>
+                            <div class="chat-preview">${chat.lastMessage}</div>
+                            <div class="chat-time">${dateString} ${timeString}</div>
+                        `;
+                        
+                        chatItem.addEventListener('click', () => {
+                            openChat(chat.userId, chat.username);
+                        });
+                        
+                        chatsList.appendChild(chatItem);
+                    });
+                });
+            });
+        }
+        
+        // Open chat with user
+        function openChat(userId, username) {
+            // In a real implementation, you would open a chat interface
+            // For this example, we'll just show an alert
+            alert(`Opening chat with ${username} (${userId})`);
+            // In a full implementation, you would:
+            // 1. Show a chat interface
+            // 2. Load all messages with this user
+            // 3. Allow admin to send replies
+        }
+        
+        // Load products on page load
+        window.addEventListener('load', () => {
+            loadProducts();
+        });
+    </script>
+</body>
+</html>

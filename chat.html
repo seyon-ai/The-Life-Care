@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Life Care - Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        header {
+            background-color: var(--dark);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .back-btn:hover {
+            color: var(--light);
+        }
+        
+        .chat-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background-color: var(--dark);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: 70vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 1rem;
+            background-color: rgba(79, 70, 229, 0.1);
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--primary);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+        }
+        
+        .admin-message {
+            align-self: flex-start;
+            background-color: #334155;
+            border-bottom-left-radius: 0.25rem;
+        }
+        
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #334155;
+            background-color: var(--dark);
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: var(--light);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+        }
+        
+        .send-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .send-btn:hover {
+            background-color: #4338ca;
+        }
+        
+        .no-messages {
+            text-align: center;
+            color: var(--gray);
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                margin: 1rem;
+                height: calc(100vh - 120px);
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button class="back-btn" onclick="window.location.href='store.html'">
+            <i class="fas fa-arrow-left"></i> Back to Store
+        </button>
+        <div class="logo">The Life Care</div>
+        <div style="width: 80px;"></div> <!-- For alignment -->
+    </header>
+    
+    <div class="chat-container">
+        <div class="chat-header">
+            <h3>Chat with Admin</h3>
+            <p>Ask about medicine availability or other questions</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="no-messages">No messages yet. Start the conversation!</div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" class="message-input" placeholder="Type your message..." id="messageInput">
+            <button class="send-btn" id="sendBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <script>
+        // Initialize Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyoF_5k3uP03auW0xreCZzYUDnDwQRu7g",
+            authDomain: "the-life-care.firebaseapp.com",
+            databaseURL: "https://the-life-care-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "the-life-care",
+            storageBucket: "the-life-care.firebasestorage.app",
+            messagingSenderId: "145374440687",
+            appId: "1:145374440687:web:89307c742b8f65725f3f1a"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        
+        let currentUser = null;
+        let chatRef = null;
+        
+        // Check authentication
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                loadChat();
+            } else {
+                // If not authenticated, redirect to index
+                window.location.href = 'index.html';
+            }
+        });
+        
+        function loadChat() {
+            chatRef = database.ref('chats/' + currentUser.uid);
+            
+            // Load existing messages
+            chatRef.on('value', (snapshot) => {
+                const messages = snapshot.val();
+                const chatMessages = document.getElementById('chatMessages');
+                
+                if (!messages || Object.keys(messages).length === 0) {
+                    chatMessages.innerHTML = '<div class="no-messages">No messages yet. Start the conversation!</div>';
+                    return;
+                }
+                
+                chatMessages.innerHTML = '';
+                
+                // Convert messages object to array and sort by timestamp
+                const messagesArray = Object.entries(messages).map(([key, value]) => ({
+                    id: key,
+                    ...value
+                })).sort((a, b) => a.timestamp - b.timestamp);
+                
+                messagesArray.forEach(message => {
+                    const messageElement = document.createElement('div');
+                    messageElement.className = `message ${message.sender === 'user' ? 'user-message' : 'admin-message'}`;
+                    
+                    const time = new Date(message.timestamp);
+                    const timeString = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    
+                    messageElement.innerHTML = `
+                        <div>${message.text}</div>
+                        <div class="message-time">${timeString}</div>
+                    `;
+                    
+                    chatMessages.appendChild(messageElement);
+                });
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+        }
+        
+        // Send message
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const messageText = messageInput.value.trim();
+            
+            if (messageText === '') return;
+            
+            if (!currentUser) {
+                alert('Please sign in first');
+                return;
+            }
+            
+            // Push new message to database
+            chatRef.push({
+                text: messageText,
+                sender: 'user',
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+            
+            messageInput.value = '';
+        }
+    </script>
+</body>
+</html>
